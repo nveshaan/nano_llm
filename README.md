@@ -59,7 +59,9 @@ This repo contains a checklist of modern LLM techniques implemented from first p
 - [ ] GRPO
 - [ ] LoRA
 - [ ] Knowledge Distillation
+- [ ] Chain-of-Thought
 - [ ] Test-Time Scaling: best-of-N, self-consistency
+- [ ] Latent Reasoning
 
 ## Inference
 
@@ -69,6 +71,7 @@ This repo contains a checklist of modern LLM techniques implemented from first p
 
 ## Applications
 
+- [ ] Retrieval-Augmented Generation
 - [ ] Tool Use & Agent Loops
 
 <!--
