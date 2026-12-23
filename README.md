@@ -1,211 +1,75 @@
 # Nano LLM
 
-This repo contains a checklist of modern LLM techniques implemented from first principles, at small scale. Every technique is a switch on one shared codebase (a 10M to 100M parameter GPT trained on a small corpus), so each notebook implements the idea, trains it against the baseline, and shows what changed. Detailed analysis with a hint of mechanistic interpretability is provided along with the code. It builds on the components in [deep_learning](https://github.com/nveshaan/deep_learning).
+This repo contains a checklist of modern LLM techniques implemented from first principles, at nano scale. Every technique is a switch on one shared codebase (a 10M to 100M parameter GPT trained on a small corpus), so each notebook implements the idea, trains it against the baseline, and shows what changed. Detailed analysis with a hint of mechanistic interpretability is provided along with the code. It builds on the components in [deep_learning](https://github.com/nveshaan/deep_learning).
 
 > For a better experience with notebooks, it is recommended to view the repository at
 > https://nbviewer.org/github/nveshaan/nano_llm/tree/main/
 
-> Everything is sized for a 24 GB Apple silicon Mac (PyTorch `mps`, MLX where useful). Some effects only appear at scale, so notebooks say plainly when a small-scale result may not transfer. Items marked *(concept)* are explained or simulated rather than trained, because they need real hardware.
+> Everything is sized for a 24 GB Apple silicon Mac (PyTorch `mps`, MLX where useful). The list keeps one representative per idea rather than every variant. Some effects only appear at scale, so notebooks say plainly when a small-scale result may not transfer.
 
 ## Foundations
 
-**Pipeline**
 - [ ] Tokenization: BPE from scratch
-- [ ] Baseline GPT
-- [ ] Data Loading & Packing
-- [ ] Training Loop: bf16, gradient accumulation, checkpointing
+- [ ] Baseline GPT & Training Loop: data packing, bf16, gradient accumulation, clipping, checkpointing
 - [ ] Sampling: temperature, top-k, top-p, min-p
 - [ ] Evaluation: perplexity, calibration
 
 ## Architecture
 
-**Positional Encodings**
+**Core Block**
 - [ ] RoPE
-- [ ] ALiBi
-- [ ] Context Extension: NTK-aware scaling, YaRN
-- [ ] NoPE & Hybrid Position Schemes: partial RoPE, local RoPE with global NoPE
+- [ ] RMSNorm & Pre-Norm vs Post-Norm
+- [ ] SwiGLU
+- [ ] Manifold-Constrained Hyper-Connections (mHC)
 
-**Normalization & Residuals**
-- [ ] RMSNorm
-- [ ] Pre-Norm vs Post-Norm vs Sandwich Norm
-- [ ] QK-Norm
-- [ ] Normalized Transformer (nGPT)
-- [ ] Hyper-Connections & Manifold-Constrained Hyper-Connections (mHC)
-- [ ] Identity Hyper-Connections (iHC)
-- [ ] Gated Multi-Branch Residuals
-- [ ] Attention Residuals & Block Attention Residuals
-
-**Feed-Forward**
-- [ ] SwiGLU & GLU Variants
-
-**Attention Variants**
-- [ ] MQA & GQA
+**Attention**
+- [ ] GQA
 - [ ] MLA: Multi-Head Latent Attention
-- [ ] Sliding Window & Global Attention
-- [ ] Attention Sinks
-- [ ] Gated Attention
-- [ ] Exclusive Self-Attention (XSA)
-- [ ] Short Convolutions
-- [ ] Cross-Layer KV Sharing
-
-**Sparse Attention**
-- [ ] NSA: Native Sparse Attention
-- [ ] MoBA: Mixture of Block Attention
-- [ ] Learned Indexer Sparse Attention (DeepSeek Sparse Attention)
-- [ ] Pooled Indexers (IndexPool, Qwen Sparse Attention)
-- [ ] Cross-Layer Index Reuse (IndexCache)
-- [ ] Compressed Attention (CSA / HCA, DeepSeek-V4)
-- [ ] Block-Sparse Attention co-designed with GQA (MiniMax Sparse Attention)
+- [ ] Sliding Window Attention & Attention Sinks
+- [ ] Sparse Attention: learned indexer (DeepSeek Sparse Attention)
 
 **Linear & Recurrent**
-- [ ] Linear Attention
 - [ ] Selective SSM (Mamba)
-- [ ] Mamba-2 & Mamba-3
 - [ ] Gated DeltaNet
-- [ ] Kimi Delta Attention
-- [ ] Hybrids: linear/recurrent layers interleaved with full or sparse attention (3:1 to 7:1)
+- [ ] Hybrid: linear layers interleaved with full attention
 
 **Sparsity & Memory**
-- [ ] MoE: top-k routing, load balancing, shared and fine-grained experts
-- [ ] LatentMoE: routed experts in a lower-dimensional space
-- [ ] Shortcut MoE: identity experts
-- [ ] Hash Routing
+- [ ] MoE: top-k routing and load balancing
 - [ ] Engram: conditional memory via n-gram lookup
-- [ ] N-gram Embeddings
 
-**Looped & Recurrent-Depth Models**
-- [ ] Looped / Recurrent-Depth Transformers (Huginn, Ouro)
-- [ ] Partial-Stack Looping: shared middle block, input reinjection, gates between passes
-- [ ] Adaptive Depth: halting, elastic loop counts (LoopFormer), per-token recursion (Mixture-of-Recursions)
-- [ ] Stable Loop Training & Scaling (Parcae)
-- [ ] KV Cache for Loops: cross-loop compression, index reuse
-- [ ] Encode-Think-Decode: looping selected layers of a pretrained model
+**Looped Models**
+- [ ] Looped Transformer: shared middle block
+- [ ] Adaptive Depth: halting
 
-**Objectives**
+**Objectives & Paradigms**
 - [ ] Multi-Token Prediction
-- [ ] Latent Multi-Token Prediction for looped models (LoopMTP)
-
-**Alternative Paradigms**
-- [ ] Causal Encoder-Decoder LM (DeepSeek-V4.1)
 - [ ] Masked Diffusion LM (LLaDA)
-- [ ] Block Diffusion
-- [ ] Looped Diffusion LM
-- [ ] Byte-Level Models
 
 ## Pretraining
 
-**Optimizers**
-- [ ] AdamW
-- [ ] Muon
-- [ ] Muon Variants: NorMuon, Muon+, MuonClip
-- [ ] SOAP
-
-**Schedules & Hyperparameters**
-- [ ] Cosine vs Warmup-Stable-Decay
-- [ ] Learning Rate & Batch Size Scaling
-- [ ] muP
-
-**Precision**
-- [ ] Mixed Precision: bf16, FP8 *(concept)*
-- [ ] Microscaling Formats: MXFP4, NVFP4 (simulated)
-- [ ] Quantization-Aware Training
-
-**Stability**
-- [ ] Z-Loss
-- [ ] Logit Soft-Capping
-- [ ] Loss Spikes & Gradient Clipping
-
-**Data**
-- [ ] Deduplication
-- [ ] Quality Filtering
-- [ ] Synthetic Data & Rephrasing
-- [ ] Curriculum & Annealing
-
-**Scaling**
+- [ ] Optimizers: AdamW vs Muon
+- [ ] Schedules: Cosine vs Warmup-Stable-Decay
 - [ ] Scaling Laws: fit your own Chinchilla curves
-- [ ] Iso-Depth Scaling Laws for looped models
-- [ ] Overtraining & Token-to-Parameter Ratios
-- [ ] MoE Sparsity Scaling
-
-**Systems**
-- [ ] Online Softmax & Tiled Attention (FlashAttention)
-- [ ] Gradient Checkpointing
-- [ ] DDP, FSDP, Tensor / Pipeline / Expert Parallelism *(concept)*
+- [ ] Data: deduplication and quality filtering
 
 ## Post-Training
 
-**Supervised**
 - [ ] SFT & Chat Templates
-
-**Preference Optimization**
-- [ ] Reward Models
-- [ ] RLHF with PPO
 - [ ] DPO
-- [ ] IPO, KTO, SimPO
-
-**RL with Verifiable Rewards**
 - [ ] GRPO
-- [ ] Dr. GRPO
-- [ ] DAPO: clip-higher, dynamic sampling, token-level loss
-- [ ] GSPO: sequence-level ratios
-- [ ] CISPO
-
-**Agentic RL**
-- [ ] Multi-Turn Tool-Use RL
-- [ ] Turn-Level Credit Assignment
-- [ ] Context Management: summarization-based RL beyond the context window
-
-**Distillation & Adaptation**
+- [ ] LoRA
 - [ ] Knowledge Distillation
-- [ ] LoRA, QLoRA, DoRA
-- [ ] Model Merging
-
-**Reasoning**
-- [ ] Chain-of-Thought
-- [ ] Self-Consistency & Best-of-N
-- [ ] Process Reward Models
-- [ ] Budget Forcing & Test-Time Scaling
-- [ ] Latent Reasoning
+- [ ] Test-Time Scaling: best-of-N, self-consistency
 
 ## Inference
 
-**Decoding**
 - [ ] KV Cache
-- [ ] Paged KV Cache
-- [ ] Prefix Caching
-- [ ] Continuous Batching *(concept)*
-- [ ] Constrained & Structured Decoding
+- [ ] Speculative Decoding: draft model
+- [ ] Weight Quantization: GPTQ
 
-**Speculative Decoding**
-- [ ] Draft-Model Speculation
-- [ ] Medusa
-- [ ] EAGLE-3
-- [ ] Native MTP Drafting
-- [ ] DFlash: parallel block drafting from target hidden states
-- [ ] DSpark
+## Applications
 
-**Compression**
-- [ ] Weight Quantization: GPTQ, AWQ
-- [ ] FP4 Inference: NVFP4 (simulated)
-- [ ] KV Cache Quantization
-- [ ] KV Cache Eviction
-- [ ] Training for KV Compressibility
-
-**Diffusion Decoding**
-- [ ] Parallel Unmasking & Confidence-Based Decoding
-- [ ] Block-Wise KV Cache for Diffusion LMs
-
-## Systems
-
-**Applications**
-- [ ] Retrieval-Augmented Generation
 - [ ] Tool Use & Agent Loops
-- [ ] Vision-Language: LLaVA-style projector
-
-**Evaluation**
-- [ ] Benchmarks & Contamination
-- [ ] Long-Context: needle-in-a-haystack
-- [ ] LLM-as-Judge
 
 <!--
 baseline - karpathy's nanogpt/nanochat, raschka's build a llm from scratch + llm architecture gallery, andrej's tokenizer video
